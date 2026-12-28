@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aashish makes games</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Games by Aashish Thakur. Hit a block and its game starts, right in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sky:#7fd6e8;--ink:#26183a;--b:clamp(112px,13vw,160px)}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;display:flex;flex-direction:column;background:var(--sky);color:var(--ink);font:20px/1.45 "Pixelify Sans",ui-monospace,monospace;font-variant-ligatures:none;overflow-x:clip}
+svg{display:block;shape-rendering:crispEdges}
+header{padding:clamp(32px,5vw,64px) max(5vw,18px) clamp(28px,4vw,44px);text-align:center}
+h1{font:400 clamp(24px,4.4vw,54px)/1.3 "Press Start 2P",ui-monospace,monospace;margin:0 0 20px;color:#fff;text-shadow:4px 0 var(--ink),-4px 0 var(--ink),0 4px var(--ink),0 -4px var(--ink),4px 4px var(--ink),-4px 4px var(--ink),4px -4px var(--ink),-4px -4px var(--ink),0 10px var(--ink)}
+header p{margin:0 auto;max-width:34em}
+
+main{flex:1;position:relative;display:flex;flex-direction:column;justify-content:space-between}
+#hills{position:absolute;left:0;bottom:0;width:100%;height:210px}
+ul{list-style:none;margin:0 auto;padding:0 max(3vw,14px);position:relative;width:100%;max-width:1160px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 16px}
+.go{display:block;color:inherit;text-decoration:none;text-align:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.go:focus-visible{outline:4px solid var(--ink);outline-offset:8px}
+.block{display:block;width:var(--b);height:var(--b);margin:0 auto 20px;padding:calc(var(--b)*.1);background:var(--c);border:6px solid var(--ink);box-shadow:inset 6px 6px 0 #ffffff80,inset -6px -6px 0 #00000038}
+.block svg{width:100%;height:100%}
+.go:hover .block,.go:focus-visible .block{transform:translateY(-6px)}
+.go.hit .block{animation:bump .24s steps(4) .3s}
+@keyframes bump{50%{transform:translateY(-30px)}}
+.go b{display:inline-block;font:400 14px/1.5 "Press Start 2P",ui-monospace,monospace;background:var(--ink);color:#fff;padding:8px 10px}
+.go small{display:block;max-width:15em;margin:8px auto 0;font-size:18px;line-height:1.3;background:var(--sky)}
+#run{position:relative;height:150px}
+#hero{position:absolute;bottom:0;left:0;width:80px;height:80px;transform:translateX(var(--x,40px));transition:transform .28s steps(7)}
+#hero svg{width:100%;height:100%}
+#hero.jump svg{animation:jump .36s steps(6) .18s}
+@keyframes jump{50%{transform:translateY(-70px)}}
+
+footer{padding:52px max(5vw,18px) 26px;text-align:center;color:#fff;background:linear-gradient(#5fc34a 0 12px,#2f8437 12px 20px,var(--ink) 20px 24px,#0000 24px),conic-gradient(#8d4530 25%,#7b3928 0 50%,#8d4530 0 75%,#7b3928 0) 0 24px/48px 48px}
+footer p{margin:0 auto;max-width:40em}
+footer a{display:inline-block;padding-block:8px;color:#ffe066;font-weight:600}
+#flood{position:fixed;left:var(--fx);top:var(--fy);width:10px;height:10px;margin:-5px;background:var(--ink);transform:scale(0);pointer-events:none;z-index:9}
+#flood.on{transform:scale(500);transition:transform .36s steps(9) .5s}
+
+@media(max-width:700px){ul{grid-template-columns:repeat(2,minmax(0,1fr))}.go b{font-size:12px;padding:8px 6px}#run{height:120px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Aashish makes games</h1>
+  <p>Hi, I'm Aashish Thakur. I build games in Unity and C#, and smaller ones in plain HTML. Hit a block to play one.</p>
+</header>
+
+<main>
+  <svg id="hills" viewBox="0 0 160 26" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <ul>
+    <li><a class="go" href="games/the-last-pawn/" style="--c:#ffd9a0"><span class="block" data-art="pawn"></span><b>The Last Pawn</b><small>One pawn against a whole white court</small></a></li>
+    <li><a class="go" href="games/turbo-town/" style="--c:#ffcf3f"><span class="block" data-art="car"></span><b>Turbo Town</b><small>Race for points, build a city, race through it</small></a></li>
+    <li><a class="go" href="https://aashish-thakur6.github.io/mazelo-demo/" style="--c:#b9f0a8"><span class="block" data-art="maze"></span><b>Mazelo</b><small>Find the exit before the maze finds you</small></a></li>
+    <li><a class="go" href="https://aashish-thakur6.github.io/Drinks-Break-Games-web/" style="--c:#fff4dc"><span class="block" data-art="bat"></span><b>Drinks Break Games</b><small>Cricket, badminton and volleyball, one coin wallet</small></a></li>
+  </ul>
+  <div id="run" aria-hidden="true"><div id="hero" data-art="hero"></div></div>
+</main>
+
+<footer>
+  <p>Not in the browser yet: Window Hopper, a platformer that plays on top of your Windows desktop.</p>
+  <a href="https://github.com/Aashish-Thakur6">Aashish-Thakur6 on GitHub</a>
+</footer>
+<div id="flood"></div>
+
+<script>
+{
+  // one letter is one pixel
+  const colour = {k: '#26183a', r: '#e23b2e', y: '#ffd23f', w: '#ffffff', o: '#f0672a', g: '#1f7a43', n: '#c47a35', f: '#e0a070', t: '#3c5be0', b: '#3a3358'};
+  const art = {
+    pawn: '....kkkk....|...krrrrk...|...krryyk...|...krrrrk...|....krrk....|...krrrrk...|....krrk....|....krrk....|...krrrrk...|..krrrrrrk..|.krrrrrrrrk.|.kkkkkkkkkk.',
+    car: '............|............|....kkkkk...|...kwwkwwk..|..kwwwkwwwk.|.kooookooook|kooooooooook|koooooooooyk|kkkkkoookkkk|.kwwk..kwwk.|..kk....kk..|............',
+    maze: 'gggggggggggg|g....g.....g|g.gg.g.ggg.g|g.g....g...g|g.g.gggg.ggg|g...g.rr...g|ggg.g.gggg.g|g...g....g.g|g.ggggg.gg.g|g.....g....g|ggggg.g.gggg|ggggg.gggggg',
+    bat: '.........kk.|........kkk.|.......kkk..|......nnk...|.....nnnn...|....nnnn....|...nnnn.....|..nnnn..rr..|.nnnn..rwrr.|.nnn...rrwr.|..n.....rr..|............',
+    hero: '.k.kk.k...|.kkkkkkk..|.rrrrrrrrr|.fkffkf..r|.ffffff...|..tttt....|.tttttt...|f.tttt.f..|..b..b....|.kk..kk...'
+  };
+  const draw = map => {
+    const rows = map.split('|');
+    return `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" aria-hidden="true">` + rows.map((r, y) => [...r].map((p, x) => colour[p] ? `<path fill="${colour[p]}" d="M${x} ${y}h1v1h-1z"/>` : '').join('')).join('') + '</svg>';
+  };
+  document.querySelectorAll('[data-art]').forEach(el => el.innerHTML = draw(art[el.dataset.art]));
+
+  const hill = (fill, base, size, wave) => Array.from({length: 80}, (_, i) => {
+    const h = Math.round(base + size * Math.sin(i / wave) + size * .5 * Math.sin(i / wave * 2.3));
+    return `<path fill="${fill}" d="M${i * 2} ${26 - h}h2v${h}h-2z"/>`;
+  }).join('');
+  document.getElementById('hills').innerHTML = hill('#5cbfc4', 14, 5, 6) + hill('#45a888', 7, 3, 4);
+
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const hero = document.getElementById('hero'), flood = document.getElementById('flood'), games = document.querySelectorAll('.go');
+  let at = games[0];
+  const runTo = a => {
+    at = a;
+    const r = a.getBoundingClientRect();
+    hero.style.setProperty('--x', r.x + r.width / 2 - 40 + 'px');
+  };
+  runTo(at);
+  addEventListener('resize', () => runTo(at));
+
+  let audio;
+  const coin = () => {
+    try {
+      audio ??= new AudioContext();
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+      o.type = 'square'; o.frequency.setValueAtTime(220, t); o.frequency.linearRampToValueAtTime(520, t + .28);
+      o.frequency.setValueAtTime(880, t + .32); o.frequency.setValueAtTime(1175, t + .4);
+      g.gain.setValueAtTime(.06, t); g.gain.setValueAtTime(.06, t + .45); g.gain.exponentialRampToValueAtTime(.001, t + .8);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .82);
+    } catch {} // no sound is fine, the block must still work
+  };
+
+  games.forEach(a => {
+    a.addEventListener('pointerenter', () => runTo(a));
+    a.addEventListener('focus', () => runTo(a));
+    a.addEventListener('click', e => {
+      coin();
+      if (still || e.ctrlKey || e.metaKey || e.shiftKey) return; // normal link behaviour
+      e.preventDefault();
+      runTo(a);
+      const r = a.querySelector('.block').getBoundingClientRect();
+      flood.style.cssText = `--fx:${r.x + r.width / 2}px;--fy:${r.y + r.height / 2}px`;
+      a.classList.add('hit'); hero.classList.add('jump'); flood.classList.add('on');
+      setTimeout(() => location.href = a.href, 880);
+    });
+  });
+
+  // coming back from a game restores this page as it was left, blacked out
+  addEventListener('pageshow', () => { flood.classList.remove('on'); hero.classList.remove('jump'); games.forEach(a => a.classList.remove('hit')); });
+}
+</script>
+</body>
+</html>

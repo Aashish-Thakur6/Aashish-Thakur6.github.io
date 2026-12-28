@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Last Pawn</title>
+<meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="A fast action platformer about one pawn against a whole white court.">
+<link rel="icon" href="TemplateData/icon.png">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #150a10; -webkit-user-select: none; user-select: none; touch-action: none; overscroll-behavior: none; }
+  #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; background: #150a10; }
+  #load { position: fixed; inset: 0; background: #150a10 url(TemplateData/cover.jpg) center / cover no-repeat; transition: opacity .6s; }
+  #load.gone { opacity: 0; pointer-events: none; }
+  #bar { position: absolute; left: 50%; bottom: 9%; width: min(420px, 62%); height: 6px; transform: translateX(-50%); border: 2px solid #c8963c; background: rgba(20, 8, 14, .8); padding: 2px; }
+  #fill { height: 100%; width: 0; background: #f2c155; transition: width .25s; }
+  #note { position: absolute; left: 0; right: 0; bottom: calc(9% + 22px); text-align: center; color: #f3e6cf; font: 17px Georgia, serif; text-shadow: 0 1px 4px #000; padding: 0 16px; }
+  #turn { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; background: #150a10; color: #f3e6cf; font: 24px Georgia, serif; z-index: 5; }
+  @media (orientation: portrait) and (pointer: coarse) { #turn { display: flex; } }
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="0"></canvas>
+<div id="load"><div id="note">Loading</div><div id="bar"><div id="fill"></div></div></div>
+<script src="Build/Web.loader.js"></script>
+<script>
+  var canvas = document.getElementById('unity-canvas'), load = document.getElementById('load'), fill = document.getElementById('fill'), note = document.getElementById('note');
+  var phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  function ratio() { return Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 2); }
+  // browser zoom, or a move to another monitor, changes the pixel ratio while playing
+  window.addEventListener('resize', function () { if (window.game) window.game.Module.devicePixelRatio = ratio(); });
+  var config = {
+    dataUrl: 'Build/Web.data.unityweb',
+    frameworkUrl: 'Build/Web.framework.js.unityweb',
+    codeUrl: 'Build/Web.wasm.unityweb',
+    streamingAssetsUrl: 'StreamingAssets',
+    companyName: "After Chess",
+    productName: "The Last Pawn",
+    autoSyncPersistentDataPath: true, productVersion: "1.0.0",
+    // sharp on good screens, but never more pixels than a phone can push at 60 frames
+    devicePixelRatio: ratio(),
+    showBanner: function (msg, type) { if (type === 'error') { load.className = ''; note.textContent = msg; } else console.warn(msg); }
+  };
+  // keep arrow keys and space from scrolling the page around the game
+  window.addEventListener('keydown', function (e) { if ([32, 37, 38, 39, 40].indexOf(e.keyCode) >= 0) e.preventDefault(); });
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  createUnityInstance(canvas, config, function (p) { fill.style.width = Math.round(p * 100) + '%'; }).then(function (game) {
+    window.game = game; load.className = 'gone'; canvas.focus(); setTimeout(function () { load.style.display = 'none'; }, 800);
+    canvas.addEventListener('pointerdown', function () { canvas.focus(); });
+  }).catch(function (message) { note.textContent = 'The game could not start: ' + message; });
+</script>
+<div id="turn">Turn your phone sideways to play</div>
+</body>
+</html>
